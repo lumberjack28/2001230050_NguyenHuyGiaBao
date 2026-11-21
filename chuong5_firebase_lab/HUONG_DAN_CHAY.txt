@@ -1,0 +1,165 @@
+======================================================================
+HƯỚNG DẪN CÀI ĐẶT VÀ CHẠY PROJECT LAB CHƯƠNG 5 - FIREBASE (FLUTTER)
+(PHIÊN BẢN MIỄN PHÍ 100% - KHÔNG CẦN NÂNG CẤP BLAZE / KHÔNG CẦN THẺ)
+======================================================================
+
+Mô hình hoạt động của project:
+  - Firebase Authentication : Chạy trực tiếp trên Cloud (gói Spark miễn phí)
+  - Cloud Firestore Database: Chạy trực tiếp trên Cloud (gói Spark miễn phí)
+  - Firebase Storage        : Chạy bằng Local Storage Emulator trên máy tính
+                              (không cần nâng cấp gói Blaze, vẫn dùng đúng
+                              API `firebase_storage`, `UploadTask`, Pause/Resume/Stop
+                              và xem file đã upload tại http://localhost:4000/storage)
+
+
+1. CẤU TRÚC THƯ MỤC DỰ ÁN
+----------------------------------------------------------------------
+chuong5_firebase_lab/
+├── HUONG_DAN_CHAY.txt            <-- File hướng dẫn này
+├── firebase.json                 <-- Cấu hình Firebase Storage Emulator (port 9199, UI 4000)
+├── storage.rules                 <-- Security rules cho Storage Emulator
+├── pubspec.yaml                  <-- Khai báo các thư viện Firebase & hỗ trợ
+├── lib/
+│   ├── main.dart                 <-- Khởi tạo Firebase + kết nối Storage Emulator + Menu Lab
+│   ├── storage_helper.dart       <-- Cấu hình Storage Emulator (kUseStorageEmulator = true)
+│   ├── firebase_options.dart     <-- File cấu hình (sẽ tự động cập nhật khi chạy flutterfire configure)
+│   ├── bai1_auth/                <-- BÀI 1: Đăng ký, Đăng nhập Basic Auth & Google Sign-In
+│   ├── bai2_storage/             <-- BÀI 2: Upload file lên Storage (%, Pause/Resume/Stop)
+│   ├── bai3_products/            <-- BÀI 3: Danh sách, Thêm & Xóa sản phẩm (Storage + Firestore)
+│   └── btvn_zhippay/             <-- BÀI TẬP VỀ NHÀ: Ứng dụng Ví điện tử Zhippay
+
+
+2. YÊU CẦU MÔI TRƯỜNG TRÊN MÁY TÍNH
+----------------------------------------------------------------------
+- Flutter SDK (đã cài sẵn)
+- Node.js (để cài Firebase CLI): https://nodejs.org/
+- Java JDK 21+ (bắt buộc để chạy Firebase Local Emulator):
+  Kiểm tra bằng lệnh: `java -version`
+  Nếu chưa có, cài nhanh bằng: `winget install EclipseAdoptium.Temurin.21.JDK`
+  hoặc tải tại: https://adoptium.net/temurin/releases/?version=21
+- Firebase CLI:
+    npm install -g firebase-tools
+- FlutterFire CLI:
+    dart pub global activate flutterfire_cli
+
+
+3. BƯỚC 1: BẬT AUTHENTICATION & FIRESTORE TRÊN FIREBASE CONSOLE (GÓI SPARK)
+----------------------------------------------------------------------
+Truy cập: https://console.firebase.google.com/ -> Chọn project `chuong5-firebase-lab`
+(KHÔNG cần bấm Upgrade project, KHÔNG cần bật Storage trên web!)
+
+(a) Bật Authentication (cho Bài 1 & BTVN):
+    - Vào Build -> Authentication -> Get started -> Tab "Sign-in method"
+    - Bật các nhà cung cấp (Providers):
+      1. Email/Password (Enable -> Save)
+      2. Google (Enable -> chọn email hỗ trợ -> Save)
+      3. Anonymous (Enable -> Save) [tùy chọn, dùng cho nút "Read Messages as Guest" ở Bài 1]
+
+(b) Bật Cloud Firestore Database (cho Bài 3 & BTVN):
+    - Vào Build -> Firestore Database -> Create database -> Start in test mode -> Enable.
+    - Vào tab Rules, kiểm tra/dán rule cho phép đọc/ghi khi làm lab:
+        rules_version = '2';
+        service cloud.firestore {
+          match /databases/{database}/documents {
+            match /{document=**} {
+              allow read, write: if true;
+            }
+          }
+        }
+      -> Nhấn Publish.
+
+
+4. BƯỚC 2: KẾT NỐI PROJECT FLUTTER VỚI FIREBASE (CHỈ LÀM 1 LẦN)
+----------------------------------------------------------------------
+Mở Terminal / PowerShell tại thư mục dự án:
+  cd "C:\Users\bao pc\.gemini\antigravity\scratch\chuong5_firebase_lab"
+
+Chạy lần lượt:
+  1. Đăng nhập Firebase:
+       firebase login
+  2. Liên kết thư mục với Firebase project của bạn (chọn `chuong5-firebase-lab`):
+       firebase use --add
+  3. Sinh file `lib/firebase_options.dart`:
+       flutterfire configure
+     - Chọn project `chuong5-firebase-lab` -> Enter.
+     - Chọn nền tảng (android, web, windows, ios...) -> Enter.
+  4. Tải thư viện Flutter:
+       flutter pub get
+     (Lưu ý trên Windows: nếu báo lỗi "Building with plugins requires symlink support",
+     hãy mở cài đặt bằng lệnh `start ms-settings:developers` và bật Developer Mode.)
+
+
+5. BƯỚC 3: CHẠY STORAGE EMULATOR VÀ CHẠY ỨNG DỤNG (MỖI LẦN LÀM LAB)
+----------------------------------------------------------------------
+Bạn cần mở 2 cửa sổ Terminal tại thư mục:
+  C:\Users\bao pc\.gemini\antigravity\scratch\chuong5_firebase_lab
+
+>>> TERMINAL 1 (Chạy Firebase Storage Emulator - giữ nguyên không tắt):
+    firebase emulators:start --only storage
+
+    Khi chạy thành công, bạn sẽ thấy:
+      - Storage Emulator: 0.0.0.0:9199
+      - Emulator UI     : http://localhost:4000
+    Mở trình duyệt vào http://localhost:4000/storage để xem toàn bộ file & ảnh
+    bạn upload từ Bài 2, Bài 3 và Avatar ở BTVN!
+
+>>> TERMINAL 2 (Chạy ứng dụng Flutter):
+    - Xem danh sách thiết bị / máy ảo:
+        flutter devices
+    - Chạy trên Android Emulator (khuyên dùng):
+        flutter run
+    - Hoặc chạy nhanh trên trình duyệt Chrome:
+        flutter run -d chrome
+
+LƯU Ý KHI CHẠY TRÊN ĐIỆN THOẠI ANDROID THẬT (KHÔNG PHẢI MÁY ẢO):
+  - Máy ảo Android Emulator dùng địa chỉ `10.0.2.2` (code đã tự cấu hình sẵn).
+  - Nếu bạn cắm điện thoại Android thật (cùng mạng Wi-Fi với máy tính):
+    1. Chạy `ipconfig` trên Windows để xem IPv4 Address (ví dụ: 192.168.1.15).
+    2. Mở file `lib/storage_helper.dart` và đổi `'10.0.2.2'` thành `'192.168.1.15'`.
+    3. Tắt/cho phép cổng 9199 trong Windows Firewall nếu điện thoại không kết nối được.
+
+
+6. LƯU Ý KHI TEST GOOGLE SIGN-IN TRÊN ANDROID (BÀI 1)
+----------------------------------------------------------------------
+Để nút đăng nhập Google ("G") hoạt động trên Android:
+  1. Mở Terminal trong thư mục `android`:
+       cd android
+       .\gradlew signingReport
+  2. Copy chuỗi `SHA1` ở mục `Variant: debug`.
+  3. Vào Firebase Console -> Project Settings -> Your apps (Android) -> Add fingerprint
+     -> Dán SHA-1 -> Save.
+  4. Chạy lại `flutterfire configure` để cập nhật `google-services.json`.
+
+
+7. HƯỚNG DẪN KIỂM THỬ TỪNG BÀI TRONG ỨNG DỤNG
+----------------------------------------------------------------------
+Khi mở ứng dụng, thanh trạng thái trên cùng sẽ báo:
+  "Auth & Firestore: Cloud | Storage: Local Emulator (...:9199)"
+
+  - Bài 1 (Firebase Authentication):
+      + Nhấn "Create Account" để đăng ký tài khoản Email/Password mới.
+      + Đăng nhập bằng Email/Password, nút "G" (Google Sign-In), hoặc "Read Messages as Guest".
+      + Kiểm tra user mới xuất hiện trên Firebase Console -> Authentication -> Users.
+
+  - Bài 2 (Firebase Storage Upload):
+      + Đảm bảo Terminal 1 đang chạy `firebase emulators:start --only storage`.
+      + Nhấn "Choose File" để chọn 1 hoặc nhiều file (nên thử file vài MB để thấy rõ %).
+      + Dùng nút Pause (||), Resume (▶), Stop (■) để điều khiển UploadTask.
+      + Mở http://localhost:4000/storage để xem file đã upload lên Storage Emulator.
+
+  - Bài 3 (Quản lý Sản phẩm):
+      + Nhấn "+ Thêm SP" -> Chọn ảnh từ thư viện -> Nhập tên & giá -> Lưu.
+      + Ảnh được upload lên Storage Emulator, thông tin sản phẩm lưu trên Cloud Firestore.
+      + Nhấn biểu tượng thùng rác để xóa sản phẩm khỏi Firestore và Storage Emulator.
+
+  - Bài tập về nhà (Ví điện tử Zhippay):
+      + Onboarding -> Đăng ký / Đăng nhập / Quên mật khẩu.
+      + Tab Dashboard: xem số dư, thực hiện Top Up (Nạp tiền), Transfer (Chuyển khoản),
+        Withdraw (Rút tiền) bằng bàn phím số.
+      + Tab Wallet: xem & lọc lịch sử giao dịch.
+      + Tab Statistic: thống kê dòng tiền theo 1 Tháng / 1 Quý / 1 Năm / Tất cả kèm biểu đồ.
+      + Tab Account: cập nhật họ tên, số điện thoại, đổi ảnh đại diện (lưu lên Storage Emulator),
+        gửi email đổi mật khẩu, đăng xuất.
+
+(Ghi chú: Nếu sau này bạn nâng cấp gói Blaze muốn chuyển về Firebase Storage trên Cloud,
+chỉ cần mở `lib/storage_helper.dart` và đổi `kUseStorageEmulator = false`.)

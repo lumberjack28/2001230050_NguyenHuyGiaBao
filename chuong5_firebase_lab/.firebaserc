@@ -1,0 +1,9 @@
+{
+  "projects": {
+    "1": "chuong5-firebase-lab",
+    "flutterfire configure": "chuong5-firebase-lab",
+    "firebase": "chuong5-firebase-lab"
+  },
+  "targets": {},
+  "etags": {}
+}

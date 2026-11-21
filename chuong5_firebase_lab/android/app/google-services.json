@@ -1,0 +1,54 @@
+{
+  "project_info": {
+    "project_number": "627381071821",
+    "project_id": "chuong5-firebase-lab",
+    "storage_bucket": "chuong5-firebase-lab.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:627381071821:android:b994353d8c9e6eda0ade84",
+        "android_client_info": {
+          "package_name": "com.huit.lab.chuong5_firebase_lab"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "627381071821-4u59im47q8hrl9nob7pfpokaefo47fqk.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.huit.lab.chuong5_firebase_lab",
+            "certificate_hash": "be53cf4bb9a97b685816ff46c17a055c70c06178"
+          }
+        },
+        {
+          "client_id": "627381071821-bnic12s2g0quij16ltev0cs6v1j7hsh3.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAYnvdhz2reqZgwLRnWDgoD7UGEKI-hQow"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "627381071821-bnic12s2g0quij16ltev0cs6v1j7hsh3.apps.googleusercontent.com",
+              "client_type": 3
+            },
+            {
+              "client_id": "627381071821-6pr6vdmbvqbp3isrv4jmbtj3185rr6a8.apps.googleusercontent.com",
+              "client_type": 2,
+              "ios_info": {
+                "bundle_id": "com.huit.lab.chuong5FirebaseLab"
+              }
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

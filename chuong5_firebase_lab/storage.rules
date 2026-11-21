@@ -1,0 +1,10 @@
+rules_version = '2';
+
+service firebase.storage {
+  match /b/{bucket}/o {
+    match /{allPaths=**} {
+      // Cho phép đọc/ghi trong môi trường Storage Emulator để làm bài lab
+      allow read, write: if true;
+    }
+  }
+}
